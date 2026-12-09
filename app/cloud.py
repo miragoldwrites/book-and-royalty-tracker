@@ -282,6 +282,13 @@ def _one(provider: str, model: str, system: str, messages: list[dict], max_token
             quirks["no_json_mode"] = True; raise _Adapt()
     r.raise_for_status()
     d = r.json()
+    err = d.get("error") if isinstance(d, dict) else None
+    if err and not d.get("choices"):
+        # OpenRouter (and some others) can answer 200 with an error inside: an upstream provider failed,
+        # a free model is overloaded, or a limit was hit. Report it instead of treating it as an empty reply.
+        msg = err.get("message") if isinstance(err, dict) else str(err)
+        code = err.get("code") if isinstance(err, dict) else None
+        raise ProviderError(_explain_text(provider, int(code) if str(code or "").isdigit() else 0, str(msg or err)))
     if spec["kind"] == "anthropic":
         text = "".join(b.get("text", "") for b in d.get("content") or [] if b.get("type") == "text")
         return text, d.get("stop_reason") == "max_tokens"
@@ -424,9 +431,46 @@ def complete(provider: str, model: str, system: str, messages: list[dict], *, ma
 
 
 def _explain(provider: str, r: httpx.Response) -> str:
+    try:
+        j = r.json()
+        e = j.get("error") if isinstance(j, dict) else None
+        detail = (e.get("message") if isinstance(e, dict) else e) or r.text
+        meta = (e.get("metadata") or {}) if isinstance(e, dict) else {}
+        if meta.get("raw"):
+            detail = f"{detail} {meta.get('raw')}"
+    except Exception:
+        detail = r.text
+    return _explain_text(provider, r.status_code, str(detail))
+
+
+def _explain_text(provider: str, s: int, detail: str) -> str:
     name = TEXT_PROVIDERS[provider]["name"]
-    s = r.status_code
-    detail = r.text[:240].replace("\n", " ")
+    detail = (detail or "")[:300].replace("\n", " ")
+    low = detail.lower()
+    if provider == "openrouter":
+        if s == 401 or "user not found" in low or "no auth" in low or "invalid api key" in low:
+            return ("OpenRouter didn't accept the API key (401). Make a new key at openrouter.ai/settings/keys, "
+                    "paste it under Settings → API keys, and click Test. Copy the whole key, starting with sk-or-.")
+        if s == 402 or "credits" in low or "insufficient" in low:
+            return ("OpenRouter says the account doesn't have enough credits for this model (402). Add credits at "
+                    "openrouter.ai/settings/credits, or choose a model marked free in Settings → Model routing.")
+        if "data policy" in low or "no endpoints found matching" in low:
+            return ("OpenRouter has no provider for this model that matches your privacy settings. Free models usually "
+                    "need it: open openrouter.ai/settings/privacy and allow the options for free models, or pick another model.")
+        if "free-models-per-day" in low or ("free" in low and "per-day" in low):
+            return ("You've hit OpenRouter's daily limit for free models. It resets each day, and is higher once the "
+                    "account has bought some credits. Wait, add credits, or use a paid or local model for now.")
+        if s == 429 or "rate limit" in low or "rate-limited" in low:
+            return ("OpenRouter says this model is busy or rate-limited right now (429). Free models are shared by everyone "
+                    "and fill up often. Wait a few minutes, raise the pause between calls in Settings, or pick another model.")
+        if s == 404 or "no endpoints found" in low:
+            return f"OpenRouter has no working provider for this model right now ({detail}). Pick another model in Settings."
+        if "context length" in low or "context_length" in low or "maximum context" in low or "too many tokens" in low:
+            return ("This chapter is too long for the model's memory (its context window). Pick a model with a bigger "
+                    "context, or turn on Settings → Long chapters so it edits in parts.")
+        if s in (502, 503) or "provider returned error" in low or "upstream" in low:
+            return (f"The company OpenRouter sent this to had a problem ({s or 'error'}: {detail}). "
+                    "That's usually temporary. Try again, or pick another model.")
     if s in (401, 403):
         return f"{name} rejected the API key ({s}). Check it under Settings → API keys."
     if provider == "nvidia" and (s == 404 or re.search(r"function|not found|not supported|inactive|unknown model", detail, re.I)):
@@ -438,4 +482,4 @@ def _explain(provider: str, r: httpx.Response) -> str:
         return f"{name} kept saying 'too many requests' after several retries. Wait a few minutes, or raise the pause between calls."
     if s == 400 and re.search(r"safety|blocked|content|policy", detail, re.I):
         return f"{name} refused this request on content grounds ({detail})."
-    return f"{name} said {s}: {detail}"
+    return f"{name} said {s or 'an error'}: {detail}"
