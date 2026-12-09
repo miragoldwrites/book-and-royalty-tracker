@@ -1029,7 +1029,7 @@ async function aiPanel(el) {
     <div class="row"><div class="field"><label>Server</label><select id="aipre">${opts(Object.keys(a.local_presets).map(k => [k, a.preset_names[k]]), a.local.preset, null)}</select></div>
       <div class="field grow"><label>Address</label><input id="aiurl" value="${esc(a.local.base_url)}"></div><button class="sec" id="aiurlsave">Save</button></div>
 
-    <h3>API keys</h3><div class="note" style="margin-top:0">Stored only in <code>${esc(a.keys_path)}</code> on this Mac — never in the database or on GitHub.</div>
+    <h3>API keys</h3><div class="note" style="margin-top:0">Stored only in <code>${esc(a.keys_path)}</code> on this computer — never in the database or on GitHub.</div>
     <table style="margin-top:6px">${Object.entries(a.providers).map(([p, v]) => `<tr><td style="width:220px">${esc(v.name)}</td>
       <td>${a.keys[p].set ? `<span class="st st-Live">saved ${esc(a.keys[p].hint)}</span>` : '<span class="muted">—</span>'}</td>
       <td><input type="password" data-key="${p}" placeholder="${a.keys[p].set ? 'Replace key' : 'Paste key'}" autocomplete="off"></td>

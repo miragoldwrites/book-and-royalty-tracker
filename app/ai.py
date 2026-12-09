@@ -163,7 +163,7 @@ def import_from_siblings(con) -> dict:
                     pass
             break
     if not found:
-        raise AIError("Couldn't find Manuscript Editor's data on this Mac.")
+        raise AIError("Couldn't find Manuscript Editor's data on this computer.")
     return {"found": found, "keys": sorted(set(got_keys)), "local": got_local}
 
 
