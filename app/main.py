@@ -1570,6 +1570,13 @@ async def ai_suggest_category(req: Request):
 
 # ================================================================ static UI
 
+@app.get("/api/update-check")
+def update_check():
+    """Is a newer version on GitHub? (Cached for 6 hours; offline just means no banner.)"""
+    from . import updates
+    return updates.check()
+
+
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 

@@ -75,6 +75,9 @@ The first time, macOS may say it can't verify the file. Right-click it → **Ope
 
 ## Restart after an update
 
+When a newer version is out, the app shows a small banner saying so. If you installed with Git, restarting gets it. If you installed from a ZIP, the banner links to the new download.
+
+
 1. In the Terminal (Mac) or Command Prompt (Windows) window, press **Ctrl+C** (on Windows, type `Y` and press Enter when it asks to terminate)
 2. Run `bash start.sh` (Mac) or `start.bat` (Windows)
 3. Refresh the browser tab
@@ -148,6 +151,7 @@ app/importers.py    KDP, per-title and paste imports, title matching
 app/bookreport.py   Book Report sync
 app/ai.py           local and cloud model calls
 app/cloud.py        cloud providers (bring your own key)
+VERSION             this copy's version (the update banner compares it with GitHub)
 static/             the interface (plain HTML/CSS/JS, no build step)
 examples/           made-up sample data
 ```
