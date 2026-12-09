@@ -1,6 +1,6 @@
 # Book & Royalty Tracker
 
-**by Mira Gold's Writing Forge™**
+**by [Mira Gold's Writing Forge™](https://miragoldswritingforge.com)**
 
 A free, local app for indie authors that keeps every book in one place: manuscripts and production steps, editions and store listings, royalty reports from every vendor, expenses, and a year-end tax summary. It runs on your own computer, in your browser. Your books, numbers and API keys never leave your machine.
 
@@ -143,7 +143,7 @@ Paid setup help and custom work are coming. **[Join the waitlist](https://docs.g
 
 ## How it was built
 
-Designed by **Mira Gold**, an author with 200+ published books and the founder of Mira Gold's Writing Forge™, to run her own catalog. She designed the system; the code was written with AI.
+Designed by **Mira Gold**, an author with 200+ published books and the founder of [Mira Gold's Writing Forge™](https://miragoldswritingforge.com), to run her own catalog. She designed the system; the code was written with AI.
 
 ## License
 
