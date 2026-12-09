@@ -1,0 +1,29 @@
+name: Feature suggestion
+description: An idea that would make Book & Royalty Tracker more useful.
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome and every one is read. Not every idea will be built, and there's no timeline. If someone has already suggested your idea, add a 👍 to theirs instead of opening a new one; that's how popular ideas rise to the top.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the problem or the task, not just the solution.
+      placeholder: "When I publish a new series, I have to ..."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How would you like the app to help?
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: How do you handle it now?
+      description: A workaround, another tool, or by hand.

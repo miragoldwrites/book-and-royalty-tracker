@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in Book & Royalty Tracker isn't working the way the README says it should.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Reports are read and fixed as time allows, but replies and fix dates aren't guaranteed, and this isn't a help desk. If you need help getting set up, use the waitlist link on the previous page instead.
+
+        **Please don't paste API keys, manuscripts, or royalty figures here.** This page is public.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: "I clicked ... and expected ... but instead ..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See the error
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message
+      description: Copy any error shown in the app, or the last lines in the Terminal window. A screenshot works too.
+      render: text
+  - type: input
+    id: system
+    attributes:
+      label: Your computer
+      placeholder: "e.g. macOS 15 on an M2 MacBook, Python 3.12"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model in use (if it involves AI)
+      placeholder: "e.g. LM Studio with Qwen 3 14B, or Gemini 3 Flash"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I'm on the latest version (I ran start.sh, which updates the app).
+          required: true
+        - label: I searched the existing issues and this hasn't been reported.
+          required: true

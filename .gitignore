@@ -1,0 +1,9 @@
+# Your data never goes to GitHub (it lives in ~/BookTracker Data)
+data/
+backups/
+keys.json
+*.db
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

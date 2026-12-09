@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book & Royalty Tracker</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav id="side">
+  <div class="brand">📚 Book &amp; Royalty<br><span>Tracker</span></div>
+  <a href="#/" data-nav="dash">Dashboard</a>
+  <a href="#/library" data-nav="library">Library</a>
+  <a href="#/series" data-nav="series">Series</a>
+  <a href="#/pens" data-nav="pens">Pen names</a>
+  <div class="navhead">Money</div>
+  <a href="#/import" data-nav="import">Import</a>
+  <a href="#/unmatched" data-nav="unmatched">Unmatched <span id="unm-badge" class="badge hidden"></span></a>
+  <a href="#/income" data-nav="income">Income</a>
+  <a href="#/expenses" data-nav="expenses">Expenses</a>
+  <a href="#/profit" data-nav="profit">Profit by book</a>
+  <a href="#/taxes" data-nav="taxes">Taxes</a>
+  <div class="navhead">Setup</div>
+  <a href="#/isbns" data-nav="isbns">ISBN register</a>
+  <a href="#/settings" data-nav="settings">Settings</a>
+  <div id="brnav" class="hidden" style="padding:14px 16px 0">
+    <button class="sec" id="brnavbtn" style="width:100%">⟳ Sync Book Report</button>
+    <div id="brnavmsg" class="note" style="font-size:11px"></div>
+  </div>
+</nav>
+<main id="view"></main>
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
