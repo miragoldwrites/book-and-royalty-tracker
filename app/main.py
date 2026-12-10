@@ -1344,7 +1344,7 @@ def br_status():
 async def br_save(req: Request):
     d = await req.json(); con = db.connect()
     if d.get("key"):
-        key = d["key"].strip()
+        key = br.clean_key(d["key"])
         try:
             info = br.test(key)
         except br.BookReportError as e:

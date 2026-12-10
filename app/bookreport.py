@@ -4,7 +4,7 @@ Pulls per-book earnings by distributor / identifier / format / marketplace / mon
 as royalty_lines (source='bookreport'). Each sync replaces the Book Report rows for the months it
 covers, so revised numbers (late KENP, refunds) overwrite older ones instead of adding to them.
 """
-import json, re, datetime, urllib.request, urllib.error, threading, time
+import json, re, datetime, ssl, urllib.request, urllib.error, threading, time
 
 from . import db
 from . import importers as imp
@@ -31,30 +31,71 @@ def vendor_name(distributor):
     return distributor or "Book Report"
 
 
+def _ssl_context():
+    """Python from python.org on a Mac has no certificates until 'Install Certificates' is run, so every
+    https call fails. certifi (installed with httpx) carries its own, so use that when it's there."""
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
+
+
+_SSL = _ssl_context()
+
+
+def clean_key(key):
+    """Forgive a pasted 'Bearer ' prefix, quotes or spaces around the key."""
+    k = (key or "").strip().strip('"').strip("'").strip()
+    if k.lower().startswith("bearer "):
+        k = k[7:].strip()
+    return k
+
+
 def call(key, method, path, body=None, timeout=90):
+    key = clean_key(key)
     req = urllib.request.Request(BASE + path, method=method,
                                  data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                                           "Accept": "application/json", "User-Agent": "BookRoyaltyTracker/1.0"})
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return json.loads(r.read().decode() or "{}")
+            with urllib.request.urlopen(req, timeout=timeout, context=_SSL) as r:
+                raw = r.read().decode(errors="replace")
+            try:
+                return json.loads(raw or "{}")
+            except ValueError:
+                raise BookReportError(f"Book Report sent back something that isn't data: {raw[:200]}")
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:300]
             if e.code == 429 and attempt < 2:
                 time.sleep(min(int(e.headers.get("Retry-After", "30") or 30), 120)); continue
+            msg = ""
+            try:
+                j = json.loads(detail)
+                msg = j.get("message") or j.get("error") or j.get("detail") or ""
+                if isinstance(msg, dict):
+                    msg = msg.get("message") or json.dumps(msg)
+            except Exception:
+                msg = detail
+            extra = f" Book Report said: {str(msg)[:200]}" if msg else ""
             if e.code == 401:
-                raise BookReportError("Book Report rejected the API key (401). Create a new key on Book Report's Settings tab.")
-            if e.code == 403:
-                raise BookReportError("Book Report says this key or account doesn't have API access (403). Check your plan/permissions.")
+                raise BookReportError("Book Report didn't accept the API key (401). Copy it again from Book Report → Settings → API, "
+                                      "or create a new one, and paste the whole key." + extra)
+            if e.code in (402, 403):
+                raise BookReportError(f"Book Report says this account doesn't have API access ({e.code}). API access may need a paid "
+                                      "Book Report plan or an active API trial. Check your plan in Book Report, or ask their support." + extra)
             if e.code in (500, 504) and attempt < 2:
                 time.sleep(5); continue
             raise BookReportError(f"Book Report error {e.code}: {detail}")
         except urllib.error.URLError as e:
             if attempt < 2:
                 time.sleep(3); continue
-            raise BookReportError(f"Couldn't reach Book Report: {e.reason}")
+            reason = str(e.reason)
+            if "CERTIFICATE_VERIFY_FAILED" in reason:
+                raise BookReportError("Your computer couldn't verify Book Report's security certificate. On a Mac, open "
+                                      "Applications → Python 3.x and double-click 'Install Certificates.command', then try again.")
+            raise BookReportError(f"Couldn't reach Book Report: {reason}. Check your internet connection.")
     raise BookReportError("Book Report didn't respond.")
 
 
