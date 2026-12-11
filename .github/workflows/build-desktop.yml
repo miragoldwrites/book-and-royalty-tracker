@@ -1,11 +1,13 @@
-# Builds the downloadable desktop apps (Mac .dmg and Windows installer) and attaches them to a GitHub
-# Release. Runs when a version tag like v2026.12.11.1 is pushed, or by hand from the Actions tab.
-# Running from source (start.sh / start.bat) doesn't use any of this.
+# Builds the downloadable desktop apps (Mac .dmg and Windows installer) and publishes them as a GitHub
+# Release tagged v<VERSION>. Runs whenever the VERSION file changes on main, or by hand from the Actions tab.
+# To ship an update: bump VERSION (YYYY.MM.DD.N) and push. Running from source (start.sh / start.bat)
+# doesn't use any of this.
 name: Build desktop apps
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: [VERSION]
   workflow_dispatch:
 
 permissions:
@@ -72,9 +74,12 @@ jobs:
 
   release:
     needs: build
-    if: always() && startsWith(github.ref, 'refs/tags/')
+    if: always() && needs.build.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        run: echo "VERSION=$(cat VERSION | tr -d '[:space:]')" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -82,6 +87,10 @@ jobs:
       - run: ls -la out
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ env.APP }} ${{ env.VERSION }}
+          make_latest: true
           files: out/*
           fail_on_unmatched_files: false
           body: |
