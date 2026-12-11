@@ -1577,6 +1577,19 @@ def update_check():
     return updates.check()
 
 
+@app.post("/api/update-install")
+def update_install():
+    """Desktop app only: download the new release, swap it in and reopen."""
+    from . import updates
+    return updates.install()
+
+
+@app.get("/api/update-status")
+def update_status():
+    from . import updates
+    return updates.status()
+
+
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 

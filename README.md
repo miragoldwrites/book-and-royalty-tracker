@@ -27,13 +27,35 @@ Made for authors who publish a lot of books across many pen names, series and st
 
 ---
 
-## What you need
+## Download the app (easiest)
+
+No Python, no Terminal. Download, install, and open it like any other app.
+
+| Your computer | Download |
+|---|---|
+| **Mac with Apple Silicon** (M1, M2, M3, M4; most Macs from 2020 on) | [⬇ Download for Mac (Apple Silicon)](https://github.com/miragoldwrites/book-and-royalty-tracker/releases/latest/download/BookRoyaltyTracker-mac-apple-silicon.dmg) |
+| **Mac with Intel** (older Macs) | [⬇ Download for Mac (Intel)](https://github.com/miragoldwrites/book-and-royalty-tracker/releases/latest/download/BookRoyaltyTracker-mac-intel.dmg) |
+| **Windows 10 or 11** | [⬇ Download for Windows](https://github.com/miragoldwrites/book-and-royalty-tracker/releases/latest/download/BookRoyaltyTracker-windows-setup.exe) |
+
+Not sure which Mac you have? Click the Apple menu → **About This Mac**. "Chip: Apple M…" means Apple Silicon. "Processor: … Intel" means Intel. All versions are also on the [Releases page](https://github.com/miragoldwrites/book-and-royalty-tracker/releases/latest).
+
+**Mac:** open the downloaded `.dmg` and drag **Book and Royalty Tracker** into **Applications**. The first time you open it, macOS says it can't verify the app, because the app isn't signed by Apple yet. Click **Done**, then open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Book and Royalty Tracker. Confirm, and it opens. You only have to do this once.
+
+**Windows:** run the downloaded installer. If Windows shows "Windows protected your PC," click **More info → Run anyway**. It installs for your user only (no admin password needed) and adds the app to the Start menu.
+
+The app opens in its own window. Your books, keys and settings are stored in the same data folder as the source version, so you can switch between them anytime. When a new version is out, the app shows a banner with a link to the new download.
+
+Prefer to run it from the source code (or want automatic updates through Git)? Follow the steps below instead.
+
+## Run from source
+
+### What you need
 
 - A **Mac** or a **Windows PC** (Linux works too, using the Mac steps)
 - **Python 3.11 or newer.** Check by opening Terminal (Mac) or Command Prompt (Windows) and typing `python3 --version` (Mac) or `py --version` (Windows). If you don't have it, install it from [python.org](https://www.python.org/downloads/). **On Windows, tick "Add python.exe to PATH" on the first screen of the installer.**
 - **Git** (recommended, so you get updates). Macs prompt you to install it the first time you type `git` in Terminal. On Windows, install it from [git-scm.com](https://git-scm.com/download/win) and accept the default options.
 
-## Install on a Mac
+### Install on a Mac
 
 Open **Terminal** and paste these lines one at a time:
 
@@ -48,7 +70,7 @@ The first start sets itself up, which takes about a minute. Then the tracker ope
 
 **No Git?** Click the green **Code** button on this page → **Download ZIP**, unzip it, move the folder to your home folder, rename it `BookTracker`, then open Terminal and run `cd ~/BookTracker` and `bash start.sh`. You won't get automatic updates this way. To update, download the ZIP again. Your data isn't stored in the app folder, so replacing the folder is safe.
 
-## Install on Windows
+### Install on Windows
 
 Open **Command Prompt** (press the Windows key, type `cmd`, press Enter) and paste these lines one at a time:
 
@@ -65,7 +87,7 @@ The first start sets itself up, which takes about a minute, then opens the app i
 
 If Windows shows "Windows protected your PC" the first time, click **More info → Run anyway**. You only have to do this once.
 
-## Start it again later
+### Start it again later
 
 **Mac:** double-click **`Book Tracker.command`** in the BookTracker folder. It checks for updates, then opens the app.
 
@@ -73,7 +95,7 @@ The first time, macOS may say it can't verify the file. Right-click it → **Ope
 
 **Windows:** double-click **`start.bat`** in the app folder. It checks for updates, then opens the app.
 
-## Restart after an update
+### Restart after an update
 
 When a newer version is out, the app shows a small banner saying so. If you installed with Git, restarting gets it. If you installed from a ZIP, the banner links to the new download.
 
@@ -152,6 +174,8 @@ app/bookreport.py   Book Report sync
 app/ai.py           local and cloud model calls
 app/cloud.py        cloud providers (bring your own key)
 VERSION             this copy's version (the update banner compares it with GitHub)
+desktop.py          the downloadable desktop app (opens the app in its own window)
+packaging/          Windows installer script; .github/workflows builds the .dmg and installer
 static/             the interface (plain HTML/CSS/JS, no build step)
 examples/           made-up sample data
 ```
